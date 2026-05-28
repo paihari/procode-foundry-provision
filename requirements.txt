@@ -1,0 +1,9 @@
+# Azure / Microsoft Foundry SDKs
+azure-identity
+azure-mgmt-cognitiveservices~=13.7.0
+azure-ai-projects>=2.0.0
+openai
+
+# YAML-driven provisioning + schema validation
+PyYAML>=6.0
+jsonschema>=4.0

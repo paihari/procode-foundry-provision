@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://procode.internal/foundry/agent.schema.json",
+  "title": "Foundry Agent Definition",
+  "description": "Declarative, validated definition of a Microsoft Foundry agent for the enterprise provisioning pipeline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["agent", "tools", "guardrails", "observability"],
+  "properties": {
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "model", "versioning", "instructions"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+          "description": "Lowercase kebab-case agent name."
+        },
+        "model": {
+          "type": "string",
+          "description": "Name of a model deployment in the Foundry project."
+        },
+        "versioning": {
+          "type": "string",
+          "enum": ["enabled", "disabled"]
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Agent-specific instructions. Standard guardrails are prepended automatically at deploy time."
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed"],
+      "properties": {
+        "allowed": {
+          "type": "array",
+          "minItems": 0,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(azure_ai_search|code_interpreter|function\\.[a-z0-9_]+)$"
+          },
+          "description": "Allow-list of tools this agent may use."
+        },
+        "azure_ai_search": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["connection_name", "index_name", "query_type", "top_k"],
+          "properties": {
+            "connection_name": { "type": "string" },
+            "index_name": { "type": "string" },
+            "query_type": {
+              "type": "string",
+              "enum": ["simple", "semantic", "vector", "vector_simple_hybrid", "vector_semantic_hybrid"]
+            },
+            "top_k": { "type": "integer", "minimum": 1, "maximum": 50 }
+          }
+        },
+        "functions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["description", "parameters"],
+            "properties": {
+              "description": { "type": "string" },
+              "parameters": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "guardrails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "require_grounding", "block_secrets", "prompt_shield", "pii_policy"],
+      "properties": {
+        "profile": {
+          "type": "string",
+          "description": "Name of an approved RAI/guardrail profile."
+        },
+        "require_grounding": { "type": "boolean" },
+        "block_secrets": { "type": "boolean" },
+        "prompt_shield": { "type": "boolean" },
+        "pii_policy": {
+          "type": "string",
+          "enum": ["open", "restricted", "blocked"]
+        },
+        "human_approval_required_for": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["production_change", "access_grant", "data_export"]
+          }
+        }
+      }
+    },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app_insights", "trace_inputs", "trace_outputs", "audit_tool_calls"],
+      "properties": {
+        "app_insights": {
+          "type": "string",
+          "enum": ["enabled", "disabled"]
+        },
+        "trace_inputs": { "type": "boolean" },
+        "trace_outputs": { "type": "boolean" },
+        "audit_tool_calls": { "type": "boolean" }
+      }
+    }
+  }
+}

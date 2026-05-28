@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simplificare — procode-foundry-provision Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #F0EEE6;
+    --surface:   #FBFAF6;
+    --surface-2: #F6F4EC;
+    --ink:       #1A1915;
+    --muted:     #6E6A5E;
+    --faint:     #918C7E;
+    --accent:    #CC785C;
+    --accent-dk: #B05C40;
+    --border:    #E4E0D4;
+    --border-2:  #D8D3C4;
+    --code-bg:   #26241F;
+    --code-ink:  #ECE7DA;
+    --code-kw:   #E0997B;
+    --code-str:  #B6C29A;
+    --code-com:  #8C8779;
+    --radius:    14px;
+    --maxw:      820px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- Layout ---------- */
+  .shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+
+  aside {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 36px 26px 48px;
+    border-right: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface-2), var(--bg));
+  }
+  .brand { display: flex; align-items: center; gap: 11px; margin-bottom: 6px; }
+  .brand .glyph {
+    width: 30px; height: 30px; border-radius: 8px; flex: none;
+    background: var(--accent);
+    display: grid; place-items: center;
+    color: #fff; font-family: "Fraunces", serif; font-weight: 600; font-size: 18px;
+    box-shadow: 0 2px 8px rgba(204,120,92,.35);
+  }
+  .brand .name { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+  .brand .sub { color: var(--faint); font-size: 12.5px; margin: 0 0 26px 41px; }
+
+  nav .group { margin-bottom: 22px; }
+  nav .group-title {
+    text-transform: uppercase; letter-spacing: .08em; font-size: 11px;
+    font-weight: 600; color: var(--faint); margin-bottom: 9px; padding-left: 12px;
+  }
+  nav a {
+    display: block; padding: 6px 12px; margin: 1px 0;
+    color: var(--muted); text-decoration: none; font-size: 14px;
+    border-radius: 8px; border-left: 2px solid transparent;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  nav a:hover { background: rgba(204,120,92,.08); color: var(--ink); }
+  nav a.active { color: var(--accent-dk); background: rgba(204,120,92,.12); border-left-color: var(--accent); font-weight: 500; }
+
+  /* ---------- Main ---------- */
+  main { padding: 0 56px 140px; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; }
+
+  header.hero { padding: 86px 0 44px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; font-weight: 500; color: var(--accent-dk);
+    background: rgba(204,120,92,.10); border: 1px solid rgba(204,120,92,.25);
+    padding: 5px 13px; border-radius: 999px; margin-bottom: 22px;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  h1 {
+    font-family: "Fraunces", Georgia, serif; font-weight: 500;
+    font-size: 52px; line-height: 1.05; letter-spacing: -.02em;
+    margin: 0 0 20px;
+  }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 660px; margin: 0; }
+
+  h2 {
+    font-family: "Fraunces", Georgia, serif; font-weight: 500;
+    font-size: 31px; letter-spacing: -.015em; line-height: 1.15;
+    margin: 64px 0 14px; padding-top: 8px;
+  }
+  h3 {
+    font-size: 17.5px; font-weight: 600; letter-spacing: -.01em;
+    margin: 34px 0 8px;
+  }
+  section > p { color: #34322B; margin: 0 0 16px; }
+  p a, li a { color: var(--accent-dk); text-decoration: none; border-bottom: 1px solid rgba(176,92,64,.35); }
+  p a:hover, li a:hover { border-bottom-color: var(--accent-dk); }
+  ul, ol { padding-left: 22px; margin: 0 0 16px; }
+  li { margin: 7px 0; color: #34322B; }
+  strong { font-weight: 600; color: var(--ink); }
+
+  code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13.5px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 1.5px 6px; border-radius: 6px; color: var(--accent-dk);
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-ink);
+    border-radius: var(--radius); padding: 20px 22px; overflow-x: auto;
+    margin: 0 0 18px; line-height: 1.6;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 26px rgba(38,36,31,.10);
+  }
+  pre code {
+    background: none; border: none; padding: 0; color: inherit; font-size: 13px;
+  }
+  .tok-com { color: var(--code-com); font-style: italic; }
+  .tok-kw  { color: var(--code-kw); }
+  .tok-str { color: var(--code-str); }
+  .tok-mut { color: #9a9486; }
+
+  /* ---------- Components ---------- */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 24px; margin: 0 0 18px;
+  }
+  .grid { display: grid; gap: 14px; }
+  .grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .feature { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .feature .ic { font-size: 19px; margin-bottom: 10px; display: block; }
+  .feature h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .feature p { margin: 0; font-size: 13.8px; color: var(--muted); line-height: 1.5; }
+
+  .layer {
+    display: grid; grid-template-columns: 46px 1fr; gap: 16px; align-items: start;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px; margin-bottom: 12px;
+  }
+  .layer .num {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: rgba(204,120,92,.12); color: var(--accent-dk);
+    display: grid; place-items: center;
+    font-family: "Fraunces", serif; font-size: 22px; font-weight: 600;
+  }
+  .layer h4 { margin: 2px 0 5px; font-size: 16px; }
+  .layer p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .layer code { font-size: 12.5px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 14.5px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); }
+  tbody tr:hover { background: rgba(204,120,92,.04); }
+  td code { font-size: 12.5px; white-space: nowrap; }
+
+  /* Pipeline diagram */
+  .pipe { display: flex; flex-direction: column; gap: 0; margin: 6px 0 22px; }
+  .pipe .step {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px 18px;
+  }
+  .pipe .step .badge {
+    font-size: 11px; font-weight: 600; color: var(--accent-dk);
+    background: rgba(204,120,92,.12); border-radius: 6px; padding: 3px 8px; flex: none;
+  }
+  .pipe .step .txt { font-size: 14.5px; font-weight: 500; }
+  .pipe .step .path { color: var(--faint); font-family: "JetBrains Mono", monospace; font-size: 12px; margin-left: auto; }
+  .pipe .arrow { width: 2px; height: 16px; background: var(--border-2); margin-left: 49px; }
+  .pipe .step.gate { border-color: rgba(204,120,92,.45); background: rgba(204,120,92,.06); }
+  .pipe .step.final { border-color: var(--border-2); background: var(--surface-2); }
+
+  .callout {
+    display: grid; grid-template-columns: 24px 1fr; gap: 12px;
+    background: rgba(204,120,92,.07); border: 1px solid rgba(204,120,92,.22);
+    border-radius: var(--radius); padding: 16px 18px; margin: 0 0 18px;
+  }
+  .callout .ic { font-size: 16px; }
+  .callout p { margin: 0; font-size: 14.5px; color: #44403A; }
+  .callout strong { color: var(--accent-dk); }
+
+  .pill { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 12px;
+    background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 6px;
+    padding: 2px 8px; margin: 2px 4px 2px 0; color: var(--accent-dk); }
+
+  footer {
+    border-top: 1px solid var(--border); margin-top: 70px; padding-top: 26px;
+    color: var(--faint); font-size: 13.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    main { padding: 0 26px 100px; }
+    h1 { font-size: 40px; }
+    .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; }
+    .pipe .step .path { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="brand">
+      <div class="glyph">S</div>
+      <div class="name">Simplificare</div>
+    </div>
+    <div class="sub">foundry&#8209;provision &middot; enterprise toolkit</div>
+    <nav>
+      <div class="group">
+        <div class="group-title">Overview</div>
+        <a href="#overview" class="active">Introduction</a>
+        <a href="#pipeline">The pipeline</a>
+        <a href="#why">Why it exists</a>
+      </div>
+      <div class="group">
+        <div class="group-title">Architecture</div>
+        <a href="#layout">Repository layout</a>
+        <a href="#guardrails">Three guardrail layers</a>
+      </div>
+      <div class="group">
+        <div class="group-title">Reference</div>
+        <a href="#schema">Agent definition schema</a>
+        <a href="#example">Example agent</a>
+        <a href="#validation">Validation gate</a>
+        <a href="#rai">RAI policy</a>
+      </div>
+      <div class="group">
+        <div class="group-title">Operations</div>
+        <a href="#setup">Setup</a>
+        <a href="#usage">Usage</a>
+        <a href="#config">Configuration</a>
+        <a href="#notes">Notes &amp; caveats</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main>
+    <div class="wrap">
+
+      <header class="hero">
+        <span class="eyebrow"><span class="dot"></span> Simplificare &middot; Microsoft Foundry &middot; Azure Python SDK</span>
+        <h1>procode&#8209;foundry&#8209;provision</h1>
+        <p class="lede">An enterprise provisioning toolkit for Microsoft Foundry projects and agents. Teams never create agents by hand — every agent is declared as YAML, validated against a schema and policy gate, then deployed by a single sanctioned script with standard guardrails applied.</p>
+      </header>
+
+      <!-- Overview -->
+      <section id="overview">
+        <h2>Introduction</h2>
+        <p>This toolkit gives a platform team central control over how Microsoft Foundry agents are built and shipped. Rather than letting developers click agents together in a portal, it makes the agent a reviewable artifact: a declarative <code>YAML</code> file that must pass schema validation and a policy gate before a single deployment script will publish it.</p>
+        <p>The result is consistency and governance over the things that matter for AI safety in an enterprise: which model is allowed, which tools are allowed, which guardrails are required, what logging is required, and what human-approval gates must be present.</p>
+        <div class="grid cols-3">
+          <div class="feature"><span class="ic">📄</span><h4>Declarative</h4><p>Agents are YAML, reviewed in pull requests like any other code.</p></div>
+          <div class="feature"><span class="ic">🛡️</span><h4>Governed</h4><p>Schema + policy allow-lists block anything off-standard before Foundry.</p></div>
+          <div class="feature"><span class="ic">🚀</span><h4>One path</h4><p>A single sanctioned script is the only way to create an agent.</p></div>
+        </div>
+      </section>
+
+      <!-- Pipeline -->
+      <section id="pipeline">
+        <h2>The pipeline</h2>
+        <p>Every agent travels the same path from a developer's YAML to a running, monitored Foundry agent. The deploy script re-runs validation itself, so the gate cannot be skipped.</p>
+        <div class="pipe">
+          <div class="step"><span class="badge">1</span><span class="txt">Developer team authors an agent definition</span><span class="path">agents/*.yaml</span></div>
+          <div class="arrow"></div>
+          <div class="step"><span class="badge">2</span><span class="txt">Schema validation</span><span class="path">schemas/agent.schema.json</span></div>
+          <div class="arrow"></div>
+          <div class="step"><span class="badge">3</span><span class="txt">Policy validation</span><span class="path">src/validate_schema.py</span></div>
+          <div class="arrow"></div>
+          <div class="step gate"><span class="badge">4</span><span class="txt">Security review / approval gate</span><span class="path">PR review</span></div>
+          <div class="arrow"></div>
+          <div class="step"><span class="badge">5</span><span class="txt">Python deployment script</span><span class="path">src/deploy_agent.py</span></div>
+          <div class="arrow"></div>
+          <div class="step final"><span class="badge">6</span><span class="txt">Foundry Project + Agent + Tools + Guardrails</span></div>
+          <div class="arrow"></div>
+          <div class="step final"><span class="badge">7</span><span class="txt">Monitoring / audit / evaluation</span><span class="path">observability block</span></div>
+        </div>
+      </section>
+
+      <!-- Why -->
+      <section id="why">
+        <h2>Why it exists</h2>
+        <p>Hand-built agents drift. Without a gate, every team picks its own model, wires arbitrary tools, and forgets logging or approval steps. This toolkit centralizes those decisions so the platform team controls:</p>
+        <ul>
+          <li><strong>Model allowed</strong> — only deployments on the approved list.</li>
+          <li><strong>Tools allowed</strong> — a curated catalog plus declared functions.</li>
+          <li><strong>Guardrails required</strong> — grounding, secret-blocking, prompt-shield, PII policy.</li>
+          <li><strong>Logging required</strong> — App Insights and tool-call auditing must be on.</li>
+          <li><strong>Approval gates required</strong> — production change, access grant, data export.</li>
+          <li><strong>Deployment consistency</strong> — every allowed tool must carry its config.</li>
+        </ul>
+      </section>
+
+      <!-- Layout -->
+      <section id="layout">
+        <h2>Repository layout</h2>
+        <table>
+          <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>requirements.txt</code></td><td>SDK + tooling dependencies</td></tr>
+            <tr><td><code>.env.example</code></td><td>Configuration template (copy to <code>.env</code>)</td></tr>
+            <tr><td><code>schemas/agent.schema.json</code></td><td>JSON Schema for an agent definition</td></tr>
+            <tr><td><code>agents/platform-standards-agent.yaml</code></td><td>Example validated agent definition</td></tr>
+            <tr><td><code>guardrails/enterprise-default-rai-policy.json</code></td><td>Layer 2 RAI policy (ARM/REST source of truth)</td></tr>
+            <tr><td><code>src/config.py</code></td><td>Loads configuration from env / <code>.env</code></td></tr>
+            <tr><td><code>src/guardrails.py</code></td><td>Layer 1 standard instruction guardrails</td></tr>
+            <tr><td><code>src/create_foundry_project.py</code></td><td>Creates the Foundry resource + project (mgmt plane)</td></tr>
+            <tr><td><code>src/validate_schema.py</code></td><td>Layer 3 schema + policy validation gate</td></tr>
+            <tr><td><code>src/deploy_agent.py</code></td><td>Deploys an agent from a validated YAML definition</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Guardrails -->
+      <section id="guardrails">
+        <h2>Three guardrail layers</h2>
+        <p>Safety is enforced at three independent layers, so a gap in one does not leave an agent unprotected.</p>
+        <div class="layer">
+          <div class="num">1</div>
+          <div>
+            <h4>Agent instructions</h4>
+            <p><code>src/guardrails.py</code> prepends a standard instruction block to every agent at deploy time — covering identity &amp; access, data protection, tool usage, grounding, and safety. These travel inside the agent definition itself.</p>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="num">2</div>
+          <div>
+            <h4>RAI policy</h4>
+            <p><code>guardrails/enterprise-default-rai-policy.json</code> is applied to model deployments and agents via the Foundry portal or the REST/ARM RAI policy APIs. It is the source of truth for content filtering, prompt-attack detection, and protected-material detection.</p>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="num">3</div>
+          <div>
+            <h4>CI/CD validation</h4>
+            <p><code>src/validate_schema.py</code> enforces the platform allow-lists before anything reaches Foundry. It combines structural schema checks with policy checks and is re-run by the deploy script.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Schema -->
+      <section id="schema">
+        <h2>Agent definition schema</h2>
+        <p>An agent definition is a single object with four required top-level blocks: <code>agent</code>, <code>tools</code>, <code>guardrails</code>, and <code>observability</code>. The schema is Draft-07 and forbids additional properties, so typos fail loudly.</p>
+
+        <h3>agent</h3>
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Constraint</th></tr></thead>
+          <tbody>
+            <tr><td><code>name</code></td><td>string</td><td>Lowercase kebab-case, 3–64 chars</td></tr>
+            <tr><td><code>model</code></td><td>string</td><td>Must match a Foundry model deployment</td></tr>
+            <tr><td><code>versioning</code></td><td>enum</td><td><code>enabled</code> / <code>disabled</code></td></tr>
+            <tr><td><code>instructions</code></td><td>string</td><td>Non-empty; standard guardrails prepended at deploy</td></tr>
+          </tbody>
+        </table>
+
+        <h3>tools</h3>
+        <p>An <code>allowed</code> array names the tools the agent may use. Each must match <code>azure_ai_search</code>, <code>code_interpreter</code>, or <code>function.&lt;name&gt;</code>. The <code>azure_ai_search</code> block requires <code>connection_name</code>, <code>index_name</code>, <code>query_type</code>, and <code>top_k</code> (1–50). Functions are declared under <code>tools.functions</code> with a description and a JSON-Schema <code>parameters</code> object.</p>
+
+        <h3>guardrails</h3>
+        <p>Requires <code>profile</code>, plus the booleans <code>require_grounding</code>, <code>block_secrets</code>, <code>prompt_shield</code>, and a <code>pii_policy</code> of <code>open</code> / <code>restricted</code> / <code>blocked</code>. The optional <code>human_approval_required_for</code> array draws from <code>production_change</code>, <code>access_grant</code>, and <code>data_export</code>.</p>
+
+        <h3>observability</h3>
+        <p>Requires <code>app_insights</code> (<code>enabled</code> / <code>disabled</code>) and the booleans <code>trace_inputs</code>, <code>trace_outputs</code>, and <code>audit_tool_calls</code>.</p>
+      </section>
+
+      <!-- Example -->
+      <section id="example">
+        <h2>Example agent</h2>
+        <p>The bundled <code>platform-standards-agent.yaml</code> answers questions about internal standards using Azure AI Search, a custom <code>get_policy</code> function, and the code interpreter.</p>
+        <pre><code><span class="tok-kw">agent:</span>
+  <span class="tok-kw">name:</span> platform-standards-agent
+  <span class="tok-kw">model:</span> gpt-4.1-mini
+  <span class="tok-kw">versioning:</span> enabled
+  <span class="tok-kw">instructions:</span> |
+    You are a platform standards assistant.
+    <span class="tok-com"># Use Azure AI Search; cite sources; never invent policy.</span>
+
+<span class="tok-kw">tools:</span>
+  <span class="tok-kw">allowed:</span>
+    - azure_ai_search
+    - function.get_policy
+    - code_interpreter
+  <span class="tok-kw">azure_ai_search:</span>
+    <span class="tok-kw">connection_name:</span> ai-platform-search
+    <span class="tok-kw">index_name:</span> ai-platform-standards-index
+    <span class="tok-kw">query_type:</span> vector_semantic_hybrid
+    <span class="tok-kw">top_k:</span> 5
+  <span class="tok-kw">functions:</span>
+    <span class="tok-kw">get_policy:</span>
+      <span class="tok-kw">description:</span> Retrieve internal AI platform policy by policy name.
+      <span class="tok-kw">parameters:</span>
+        <span class="tok-kw">type:</span> object
+        <span class="tok-kw">properties:</span>
+          <span class="tok-kw">policy_name:</span> { <span class="tok-kw">type:</span> string }
+        <span class="tok-kw">required:</span> [policy_name]
+
+<span class="tok-kw">guardrails:</span>
+  <span class="tok-kw">profile:</span> enterprise-default
+  <span class="tok-kw">require_grounding:</span> true
+  <span class="tok-kw">block_secrets:</span> true
+  <span class="tok-kw">prompt_shield:</span> true
+  <span class="tok-kw">pii_policy:</span> restricted
+  <span class="tok-kw">human_approval_required_for:</span> [production_change, access_grant, data_export]
+
+<span class="tok-kw">observability:</span>
+  <span class="tok-kw">app_insights:</span> enabled
+  <span class="tok-kw">trace_inputs:</span> false
+  <span class="tok-kw">trace_outputs:</span> true
+  <span class="tok-kw">audit_tool_calls:</span> true</code></pre>
+      </section>
+
+      <!-- Validation -->
+      <section id="validation">
+        <h2>Validation gate</h2>
+        <p>The gate runs two checks. Schema validation confirms the YAML matches the JSON Schema; only if that passes do the policy checks run, to avoid noisy cascades. The platform allow-lists live in <code>src/validate_schema.py</code>:</p>
+        <div class="card">
+          <div><span class="pill">gpt-4.1-mini</span><span class="pill">gpt-4.1</span><span class="pill">gpt-4o</span><span class="pill">gpt-4o-mini</span></div>
+          <p style="margin:10px 0 0;color:var(--muted);font-size:13.5px;">Approved models. Approved tools are <code>azure_ai_search</code> and <code>code_interpreter</code> (plus any <code>function.*</code>). The only approved guardrail profile is <code>enterprise-default</code>, and all three approval gates are required.</p>
+        </div>
+        <p>Policy validation rejects a definition that, for example, names an unapproved model, allows a tool with no config block, leaves a guardrail flag false, sets <code>pii_policy: open</code>, omits an approval gate, or disables App Insights / tool-call auditing.</p>
+        <pre><code><span class="tok-com"># Validate, then deploy</span>
+$ python -m src.validate_schema agents/platform-standards-agent.yaml
+<span class="tok-str">OK: agents/platform-standards-agent.yaml passed schema + policy validation</span></code></pre>
+        <div class="callout">
+          <span class="ic">🔒</span>
+          <p><strong>The gate cannot be skipped.</strong> <code>deploy_agent.py</code> re-runs <code>validate()</code> itself and refuses to deploy any definition that does not pass.</p>
+        </div>
+      </section>
+
+      <!-- RAI -->
+      <section id="rai">
+        <h2>RAI policy</h2>
+        <p>The Layer 2 Responsible AI policy runs in <strong>Blocking</strong> mode on top of <code>Microsoft.Default</code>. It is the source of truth for the ARM/REST deployment step that attaches the policy to model deployments and agents.</p>
+        <div class="grid cols-2">
+          <div class="feature"><span class="ic">🚫</span><h4>Content filtering</h4><p>Hate, violence, sexual, and self-harm — blocked at Medium on both prompt and completion.</p></div>
+          <div class="feature"><span class="ic">🧱</span><h4>Prompt-attack detection</h4><p>Jailbreak and indirect-injection shields on the prompt path.</p></div>
+          <div class="feature"><span class="ic">©️</span><h4>Protected material</h4><p>Protected text blocked; protected code detected (non-blocking) on completion.</p></div>
+          <div class="feature"><span class="ic">🔐</span><h4>Sensitive data</h4><p>Sensitive-data controls enabled alongside the prompt-shield.</p></div>
+        </div>
+      </section>
+
+      <!-- Setup -->
+      <section id="setup">
+        <h2>Setup</h2>
+        <p>Authentication uses <code>DefaultAzureCredential</code>, so no secrets are stored in the repo — run <code>az login</code> (or configure a managed identity / service principal in CI).</p>
+        <pre><code>pip install -r requirements.txt
+cp .env.example .env          <span class="tok-com"># then fill in AZURE_SUBSCRIPTION_ID etc.</span>
+az login</code></pre>
+        <p>Dependencies: <span class="pill">azure-identity</span> <span class="pill">azure-mgmt-cognitiveservices ~=13.7.0</span> <span class="pill">azure-ai-projects &gt;=2.0.0</span> <span class="pill">openai</span> <span class="pill">PyYAML &gt;=6.0</span> <span class="pill">jsonschema &gt;=4.0</span></p>
+      </section>
+
+      <!-- Usage -->
+      <section id="usage">
+        <h2>Usage</h2>
+        <p>Create the Foundry resource + project once per environment (management plane, <code>azure-mgmt-cognitiveservices</code>):</p>
+        <pre><code>python -m src.create_foundry_project</code></pre>
+        <p>Then validate and deploy an agent. The deploy step re-runs validation and applies the standard guardrail instructions, wires up the tools, and publishes a new version:</p>
+        <pre><code>python -m src.validate_schema agents/platform-standards-agent.yaml
+python -m src.deploy_agent     agents/platform-standards-agent.yaml</code></pre>
+        <pre><code><span class="tok-str">Agent deployed:</span>
+  Name:    platform-standards-agent
+  Version: 1</code></pre>
+      </section>
+
+      <!-- Config -->
+      <section id="config">
+        <h2>Configuration</h2>
+        <p>Configuration is loaded from <code>.env</code> or the ambient environment by <code>src/config.py</code>, which includes a minimal <code>.env</code> loader (no hard dependency on <code>python-dotenv</code>) and never overwrites values already present in the real environment.</p>
+        <table>
+          <thead><tr><th>Variable</th><th>Default</th><th>Plane</th></tr></thead>
+          <tbody>
+            <tr><td><code>AZURE_SUBSCRIPTION_ID</code></td><td><code>&lt;your-subscription-id&gt;</code></td><td>Management</td></tr>
+            <tr><td><code>AZURE_RESOURCE_GROUP</code></td><td><code>rg-ai-platform-dev</code></td><td>Management</td></tr>
+            <tr><td><code>FOUNDRY_RESOURCE_NAME</code></td><td><code>foundry-ai-platform-dev</code></td><td>Both</td></tr>
+            <tr><td><code>FOUNDRY_PROJECT_NAME</code></td><td><code>internal-agent-platform</code></td><td>Both</td></tr>
+            <tr><td><code>FOUNDRY_LOCATION</code></td><td><code>eastus</code></td><td>Management</td></tr>
+            <tr><td><code>FOUNDRY_PROJECT_ENDPOINT</code></td><td><em>derived</em></td><td>Data</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <span class="ic">💡</span>
+          <p>If <code>FOUNDRY_PROJECT_ENDPOINT</code> is left blank it is derived as <code>https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;</code>.</p>
+        </div>
+      </section>
+
+      <!-- Notes -->
+      <section id="notes">
+        <h2>Notes &amp; caveats</h2>
+        <ul>
+          <li>Authentication uses <code>DefaultAzureCredential</code> — run <code>az login</code> locally, or set up a managed identity / service principal in CI. No secrets are stored in this repo.</li>
+          <li>The <code>model</code> named in each YAML must match a model <strong>deployment</strong> that already exists in the Foundry project.</li>
+          <li>Pin SDK versions in <code>requirements.txt</code> before using this in CI for reproducible deployments.</li>
+          <li>The allow-lists are kept in <code>validate_schema.py</code> to make the gate self-contained and reviewable; in production they would come from a governed source (a central policy repo, Key Vault, or a service).</li>
+        </ul>
+      </section>
+
+      <footer>
+        <span>Simplificare — procode-foundry-provision &middot; enterprise Foundry provisioning toolkit</span>
+        <span>Built on the Azure Python SDKs</span>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // Active nav highlight on scroll
+  const links = [...document.querySelectorAll('nav a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const sections = [...document.querySelectorAll('main section[id]')];
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = map.get(e.target.id);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-15% 0px -75% 0px', threshold: 0 });
+  sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

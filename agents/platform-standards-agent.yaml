@@ -1,0 +1,51 @@
+agent:
+  name: platform-standards-agent
+  model: gpt-4.1-mini
+  versioning: enabled
+  instructions: |
+    You are a platform standards assistant.
+
+    Rules:
+    - Use Azure AI Search for answers about internal standards.
+    - Provide citations where available.
+    - If the answer is not in the indexed standards, say you do not know.
+    - Do not invent policy.
+
+tools:
+  allowed:
+    - azure_ai_search
+    - function.get_policy
+    - code_interpreter
+  azure_ai_search:
+    connection_name: ai-platform-search
+    index_name: ai-platform-standards-index
+    query_type: vector_semantic_hybrid
+    top_k: 5
+  functions:
+    get_policy:
+      description: Retrieve internal AI platform policy by policy name.
+      parameters:
+        type: object
+        properties:
+          policy_name:
+            type: string
+            description: Name of the policy to retrieve
+        required:
+          - policy_name
+
+guardrails:
+  profile: enterprise-default
+  require_grounding: true
+  block_secrets: true
+  prompt_shield: true
+  pii_policy: restricted
+  human_approval_required_for:
+    - production_change
+    - access_grant
+    - data_export
+
+observability:
+  app_insights: enabled
+  trace_inputs: false
+  trace_outputs: true
+  audit_tool_calls: true

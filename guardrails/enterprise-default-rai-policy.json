@@ -1,0 +1,35 @@
+{
+  "name": "enterprise-default-rai-policy",
+  "description": "Layer 2 platform guardrail / Responsible AI policy. Applied to model deployments and agents via the Foundry portal or REST/ARM RAI policy APIs. This file is the source of truth for that ARM/REST deployment step.",
+  "type": "Microsoft.CognitiveServices/accounts/raiPolicies",
+  "properties": {
+    "mode": "Blocking",
+    "basePolicyName": "Microsoft.Default",
+    "contentFilters": [
+      { "name": "Hate", "blocking": true, "enabled": true, "allowedContentLevel": "Medium", "source": "Prompt" },
+      { "name": "Hate", "blocking": true, "enabled": true, "allowedContentLevel": "Medium", "source": "Completion" },
+      { "name": "Violence", "blocking": true, "enabled": true, "allowedContentLevel": "Medium", "source": "Prompt" },
+      { "name": "Violence", "blocking": true, "enabled": true, "allowedContentLevel": "Medium", "source": "Completion" },
+      { "name": "Sexual", "blocking": true, "enabled": true, "allowedContentLevel": "Medium", "source": "Prompt" },
+      { "name": "Sexual", "blocking": true, "enabled": true, "allowedContentLevel": "Medium", "source": "Completion" },
+      { "name": "Selfharm", "blocking": true, "enabled": true, "allowedContentLevel": "Medium", "source": "Prompt" },
+      { "name": "Selfharm", "blocking": true, "enabled": true, "allowedContentLevel": "Medium", "source": "Completion" },
+      { "name": "Jailbreak", "blocking": true, "enabled": true, "source": "Prompt" },
+      { "name": "Indirect", "blocking": true, "enabled": true, "source": "Prompt" },
+      { "name": "Protected Material Text", "blocking": true, "enabled": true, "source": "Completion" },
+      { "name": "Protected Material Code", "blocking": false, "enabled": true, "source": "Completion" }
+    ]
+  },
+  "controls": {
+    "description": "Conceptual control summary mirrored from the platform standard.",
+    "content_filtering": ["hate", "violence", "sexual", "self_harm"],
+    "prompt_attack_detection": true,
+    "protected_material_detection": true,
+    "sensitive_data_controls": true,
+    "jailbreak_prompt_shield": true
+  },
+  "assignedTo": {
+    "model_deployments": ["gpt-4.1-mini"],
+    "agents": ["platform-standards-agent"]
+  }
+}
